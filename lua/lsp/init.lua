@@ -1,120 +1,15 @@
---- @class lsp.Lsp
---- @field lsp string name of lsp
---- @field config vim.lsp.Config
---- @field mason? string alieas name for mason.nvim package
-
-require('lsp.utils').setup()
-
---- @type lsp.Lsp[]
-local lsps = {
-  -- golang
-  {
-    lsp = 'gopls',
-    config = require('lsp.gopls'),
-  },
-  {
-    lsp = 'golangci_lint_ls',
-    config = require('lsp.golangci_lint_ls'),
-  },
-
-  -- ts/js
-  {
-    lsp = 'biome',
-    config = require('lsp.biome'),
-  },
-  {
-    lsp = 'ts_ls',
-    config = require('lsp.ts_ls'),
-  },
-  {
-    lsp = 'astro',
-    config = require('lsp.astro'),
-  },
-  {
-    lsp = 'eslint',
-    config = require('lsp.eslint'),
-  },
-
-  -- deno
-  {
-    lsp = 'denols',
-    config = require('lsp.denols'),
-  },
-
-  -- json
-  {
-    lsp = 'jsonls',
-    config = require('lsp.jsonls'),
-  },
-
-  -- python
-  {
-    lsp = 'pyright',
-    config = require('lsp.pyright'),
-  },
-  {
-    lsp = 'ruff',
-    config = require('lsp.ruff'),
-  },
-
-  -- lua
-  {
-    lsp = 'lua_ls',
-    config = require('lsp.lua_ls'),
-  },
-
-  -- rust
-  {
-    lsp = 'rust_analyzer',
-    config = require('lsp.rust_analyzer'),
-  },
-
-  -- yaml
-  {
-    lsp = 'yamlls',
-    config = require('lsp.yamlls'),
-  },
-
-  -- terraform
-  {
-    lsp = 'terraformls',
-    config = require('lsp.terraformls'),
-  },
-
-  -- bash
-  {
-    lsp = 'bashls',
-    config = require('lsp.bashls'),
-  },
-
-  -- docker
-  {
-    lsp = 'dockerls',
-    config = require('lsp.dockerls'),
-  },
-
-  -- efm
-  {
-    lsp = 'efm',
-    config = require('lsp.efm'),
-  },
-
-  -- toml
-  {
-    lsp = 'taplo',
-    config = require('lsp.taplo'),
-  }
-}
+local utils = require('lsp.utils')
+local servers = require('lsp.servers')
 
 local function setup_lsps()
-  local lsp_names = {}
+  local names = {}
 
-  for _, lsp in ipairs(lsps) do
-    vim.lsp.config(lsp.lsp, lsp.config)
-    table.insert(lsp_names, lsp.lsp)
+  for _, server in ipairs(servers) do
+    vim.lsp.config(server.name, require('lsp.' .. server.name))
+    table.insert(names, server.name)
   end
 
-  vim.lsp.enable(lsp_names)
+  vim.lsp.enable(names)
 end
 
 local function setup_diagnostic()
@@ -124,10 +19,10 @@ local function setup_diagnostic()
     float = true,
     signs = {
       text = {
-        [vim.diagnostic.severity.ERROR] = '',
-        [vim.diagnostic.severity.WARN] = '',
-        [vim.diagnostic.severity.HINT] = '',
-        [vim.diagnostic.severity.INFO] = '',
+        [vim.diagnostic.severity.ERROR] = '',
+        [vim.diagnostic.severity.WARN] = '',
+        [vim.diagnostic.severity.HINT] = '',
+        [vim.diagnostic.severity.INFO] = '',
       },
       numhl = {
         [vim.diagnostic.severity.ERROR] = 'DiagnosticSignError',
@@ -166,7 +61,7 @@ local function setup_keymaps()
       local opts = { buffer = ev.buf }
       vim.keymap.set('n', '<Leader>D', vim.lsp.buf.type_definition, opts)
       vim.keymap.set('n', '<Leader>rn', vim.lsp.buf.rename, opts)
-      vim.keymap.set('n', '<space>f', require('lsp.utils').format, opts)
+      vim.keymap.set('n', '<Leader>f', utils.format, opts)
     end
   })
 end
@@ -174,9 +69,3 @@ end
 setup_lsps()
 setup_diagnostic()
 setup_keymaps()
-
-return (function()
-  return {
-    lsps = lsps,
-  }
-end)()

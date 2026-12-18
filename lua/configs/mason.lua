@@ -1,4 +1,6 @@
-local function setup()
+local M = {}
+
+function M.setup()
   local ensure_installed = {
     -- daps
     'delve',
@@ -18,8 +20,8 @@ local function setup()
     'golangci-lint',
   }
 
-  for _, lsp in ipairs(require('lsp').lsps) do
-    table.insert(ensure_installed, lsp.mason or lsp.lsp)
+  for _, server in ipairs(require('lsp.servers')) do
+    table.insert(ensure_installed, server.mason or server.name)
   end
 
   require('mason').setup()
@@ -31,8 +33,4 @@ local function setup()
   require("mason-lspconfig").setup()
 end
 
-return (function()
-  return {
-    setup = setup,
-  }
-end)()
+return M

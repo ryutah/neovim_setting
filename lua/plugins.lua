@@ -1,5 +1,5 @@
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not vim.loop.fs_stat(lazypath) then
+if not vim.uv.fs_stat(lazypath) then
   vim.fn.system({
     "git",
     "clone",
@@ -10,6 +10,14 @@ if not vim.loop.fs_stat(lazypath) then
   })
 end
 vim.opt.rtp:prepend(lazypath)
+
+--- `lua/configs/<name>.lua` を読み込む関数を返す（lazy.nvim の config / init 用）
+--- @param name string
+local function load_config(name)
+  return function()
+    require('configs.' .. name)
+  end
+end
 
 require("lazy").setup({
   {
@@ -24,7 +32,6 @@ require("lazy").setup({
     end,
   },
 
-  'neovim/nvim-lspconfig',
 
   'b0o/schemastore.nvim',
 
@@ -46,9 +53,7 @@ require("lazy").setup({
       'saadparwaiz1/cmp_luasnip',
       'honza/vim-snippets',
     },
-    config = function()
-      require('configs/nvim_cmp')
-    end,
+    config = load_config('nvim_cmp'),
   },
 
   {
@@ -58,9 +63,7 @@ require("lazy").setup({
       'nvim-treesitter/nvim-treesitter-context',
     },
     build = ":TSUpdate",
-    config = function()
-      require('configs/nvim_treesitter')
-    end,
+    config = load_config('nvim_treesitter'),
   },
 
   -- nvim_treesitter で sqlx がサポートされていないようなので
@@ -77,24 +80,18 @@ require("lazy").setup({
     dependencies = {
       'vim-airline/vim-airline-themes',
     },
-    config = function()
-      require('configs/vim_airline')
-    end,
+    init = load_config('vim_airline'),
   },
 
   {
     'ibhagwan/fzf-lua',
     dependencies = { 'nvim-tree/nvim-web-devicons' },
-    config = function()
-      require('configs/fzf_lua')
-    end,
+    config = load_config('fzf_lua'),
   },
 
   {
     'miyakogi/seiya.vim',
-    config = function()
-      require('configs/seiya')
-    end,
+    init = load_config('seiya'),
   },
 
   {
@@ -106,9 +103,7 @@ require("lazy").setup({
     dependencies = {
       'nvim-tree/nvim-web-devicons',
     },
-    config = function()
-      require('configs/nvim_tree')
-    end,
+    config = load_config('nvim_tree'),
   },
 
   'jiangmiao/auto-pairs',
@@ -122,9 +117,7 @@ require("lazy").setup({
     dependencies = {
       'JoosepAlviste/nvim-ts-context-commentstring',
     },
-    config = function()
-      require('configs/commentary')
-    end,
+    config = load_config('commentary'),
   },
 
   {
@@ -133,32 +126,24 @@ require("lazy").setup({
 
   {
     'lewis6991/gitsigns.nvim',
-    config = function()
-      require('configs/gitsigns')
-    end,
+    config = load_config('gitsigns'),
   },
 
   {
     'github/copilot.vim',
-    config = function()
-      require('configs/copilot')
-    end,
+    init = load_config('copilot'),
   },
 
   {
     'fatih/vim-go',
     build = ':GoUpdateBinaries',
     ft = { 'go', 'gomod', 'gosum' },
-    config = function()
-      require('configs/vim_go')
-    end,
+    init = load_config('vim_go'),
   },
 
   {
     'buoto/gotests-vim',
-    config = function()
-      require('configs/gotests')
-    end,
+    init = load_config('gotests'),
     ft = { 'go' },
   },
 
@@ -168,9 +153,7 @@ require("lazy").setup({
     ft = { "markdown" },
     -- see: https://github.com/iamcco/markdown-preview.nvim/issues/690#issuecomment-2782326124
     build = ":call mkdp#util#install()",
-    config = function()
-      require('configs/markdown_preview')
-    end,
+    init = load_config('markdown_preview'),
   },
 
   {
@@ -179,31 +162,23 @@ require("lazy").setup({
       'aklt/plantuml-syntax',
       'tyru/open-browser.vim',
     },
-    config = function()
-      require('configs/plantuml_previewer')
-    end,
+    config = load_config('plantuml_previewer'),
     ft = { 'plantuml' },
   },
 
   {
     'vim-test/vim-test',
-    config = function()
-      require('configs/vim_test')
-    end,
+    init = load_config('vim_test'),
   },
 
   {
     'cappyzawa/trim.nvim',
-    config = function()
-      require('configs/trim')
-    end,
+    config = load_config('trim'),
   },
 
   {
     'junegunn/vim-easy-align',
-    config = function()
-      require('configs/vim_easy_align')
-    end,
+    config = load_config('vim_easy_align'),
   },
 
   {
@@ -217,23 +192,17 @@ require("lazy").setup({
       'theHamsta/nvim-dap-virtual-text',
       'LiadOz/nvim-dap-repl-highlights',
     },
-    config = function()
-      require('configs/nvim_dap')
-    end,
+    config = load_config('nvim_dap'),
   },
 
   {
     'vinnymeller/swagger-preview.nvim',
-    config = function()
-      require('configs/swagger_preview')
-    end,
+    config = load_config('swagger_preview'),
   },
 
   {
     'stevearc/aerial.nvim',
-    config = function()
-      require('configs/aerial')
-    end,
+    config = load_config('aerial'),
   },
 
   {
@@ -247,16 +216,12 @@ require("lazy").setup({
   {
     'toppair/peek.nvim',
     build = 'deno task --quiet build:fast',
-    config = function()
-      require('configs/peek')
-    end,
+    config = load_config('peek'),
   },
 
   {
     'lukas-reineke/indent-blankline.nvim',
-    config = function()
-      require('configs/indent_blankline')
-    end,
+    config = load_config('indent_blankline'),
   },
 
   {
@@ -280,28 +245,48 @@ require("lazy").setup({
       "ravitemer/mcphub.nvim",
     },
     opts = {
-      -- NOTE: The log_level is in `opts.opts`
-      opts = {
-        interactions = {
-          chat = "gemini_cli"
-        },
-        log_level    = "DEBUG", -- or "TRACE"
-      },
-    },
-    config = function()
-      require("codecompanion").setup({
-        adapters = {
-          acp = {
-            gemini_cli = function()
-              return require("codecompanion.adapters").extend("gemini_cli", {
-                defaults = {
-                  auth_method = "vertex-ai",
-                },
-              })
-            end,
+      interactions = {
+        -- :CodeCompanionChat で使うエージェント (ACP 経由)
+        chat = { adapter = "claude_code" },
+        -- :CodeCompanionCLI で使うエージェント (ターミナルで CLI をそのまま起動)
+        cli = {
+          agent = "claude_code",
+          agents = {
+            claude_code = {
+              cmd = "claude",
+              args = {},
+              description = "Claude Code CLI",
+              provider = "terminal",
+            },
           },
         },
-      })
-    end,
+      },
+      adapters = {
+        acp = {
+          -- 認証は CLAUDE_CODE_OAUTH_TOKEN (`claude setup-token` で発行) があればそれを、無ければ `claude` CLI のログイン状態を使う。
+          -- デフォルト定義のままだと、環境変数が未設定のとき "CLAUDE_CODE_OAUTH_TOKEN" という文字列自体がトークンとして
+          -- エージェントに渡され "Authentication required" になるため、未設定なら nil を返すようにしている
+          claude_code = function()
+            return require("codecompanion.adapters").extend("claude_code", {
+              env = {
+                CLAUDE_CODE_OAUTH_TOKEN = function()
+                  return os.getenv("CLAUDE_CODE_OAUTH_TOKEN")
+                end,
+              },
+            })
+          end,
+          gemini_cli = function()
+            return require("codecompanion.adapters").extend("gemini_cli", {
+              defaults = {
+                auth_method = "vertex-ai",
+              },
+            })
+          end,
+        },
+      },
+      opts = {
+        -- log_level = "DEBUG", -- TRACE|DEBUG|ERROR|INFO
+      },
+    },
   },
 })

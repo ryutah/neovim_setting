@@ -1,27 +1,11 @@
-local toggle_test = function()
-  local file_name = vim.fn.expand('%:t:r')
-  local dir_name = vim.fn.expand('%:p:h')
+-- foo.go <-> foo_test.go を切り替える
+local function toggle_test()
+  local path = vim.api.nvim_buf_get_name(0)
+  local target = path:match('_test%.go$') and path:gsub('_test%.go$', '.go') or path:gsub('%.go$', '_test.go')
 
-  -- check file_name end with '_test.go'
-  if string.sub(file_name, -5) == '_test' then
-    -- remove '_test.go'
-    local target_file_name = string.sub(file_name, 1, -6) .. '.go'
-    local target_path = dir_name .. '/' .. target_file_name
-    -- check target file exists
-    if vim.fn.filereadable(target_path) == 1 then
-      -- open target file
-      vim.cmd("e " .. target_path)
-    end
-  else
-    -- add '_test.go'
-    local target_file_name = file_name .. '_test.go'
-    local target_path = dir_name .. '/' .. target_file_name
-    -- check target file exists
-    if vim.fn.filereadable(target_path) == 1 then
-      -- open target file
-      vim.cmd("e " .. target_path)
-    end
+  if vim.fn.filereadable(target) == 1 then
+    vim.cmd.edit(vim.fn.fnameescape(target))
   end
 end
 
-vim.api.nvim_create_user_command('GoToggleTest', toggle_test, {})
+vim.api.nvim_buf_create_user_command(0, 'GoToggleTest', toggle_test, {})

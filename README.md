@@ -18,15 +18,23 @@ My neovim configrations
 ### In terminal
 
 ```console
-./script/setup.sh
+./scripts/setup.sh
 ```
 
 ### In neovim
 
 ```vim
-:PackerSync
+:Lazy restore
 :UpdateTools
 :Copilot setup
+```
+
+## Check
+
+Load this config in headless Neovim and report startup errors and attached LSP clients.
+
+```console
+./scripts/check.sh [file ...]
 ```
 
 ## Other Configurations

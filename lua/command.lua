@@ -1,27 +1,23 @@
-local curl = require('plenary.curl')
+local bin_dir = vim.fs.joinpath(vim.fn.stdpath('data'), 'custom', 'bin')
+local plantuml_jar_path = vim.fs.joinpath(bin_dir, 'plantuml.jar')
 
-local function install_dir(arg)
-  local base_dir = vim.fn.stdpath('data') .. '/custom/bin/'
+vim.g.plantuml_jar_path = plantuml_jar_path
 
-  local path = require('plenary.path'):new(vim.fn.stdpath('data'), 'custom', 'bin')
-  path:mkdir({ parents = true, exist_ok = true })
-
-  return base_dir .. arg
-end
-
---- Get the latest stable PlantUML version from GitHub releases
---- WARN: now this function always returns nil value.
+--- Get the latest stable PlantUML version (e.g. "v1.2026.10") from GitHub releases
+--- @return string|nil
 local function get_latest_stable_plantuml_version()
-  local response = curl.get('https://api.github.com/repos/plantuml/plantuml/releases', {
+  local response = require('plenary.curl').get('https://api.github.com/repos/plantuml/plantuml/releases', {
     query = { per_page = 10 },
     timeout = 300000,
   })
+  if response.status ~= 200 then
+    return nil
+  end
 
-  local versions = vim.json.decode(response.body)
-  for _, value in ipairs(versions or {}) do
-    -- jar ファイルが含まれる relase のみ対象とするために、tag_name に snapshot / relase が含まれていないものを返す
-    if not string.find(value.tag_name, 'snapshot') and not string.find(value.tag_name, 'native') then
-      return value.tag_name
+  for _, release in ipairs(vim.json.decode(response.body) or {}) do
+    -- jar ファイルが含まれる release のみ対象とするために、tag_name に snapshot / native が含まれていないものを返す
+    if not release.tag_name:find('snapshot') and not release.tag_name:find('native') then
+      return release.tag_name
     end
   end
 end
@@ -29,47 +25,49 @@ end
 local function install_plantuml()
   vim.print('Installing plantuml...')
 
-  local latest_version = get_latest_stable_plantuml_version()
+  local version = get_latest_stable_plantuml_version()
+  if not version then
+    vim.notify('Failed to get the latest plantuml version', vim.log.levels.ERROR)
+    return
+  end
+
   local url = string.format(
-    "https://github.com/plantuml/plantuml/releases/download/%s/plantuml-%s.jar",
-    latest_version,
-    string.sub(latest_version, 2)
+    'https://github.com/plantuml/plantuml/releases/download/%s/plantuml-%s.jar',
+    version,
+    version:sub(2)
   )
   vim.print(url)
 
-  curl.get(url, {
-    output = install_dir('plantuml.jar'),
-    timout = 300000,
+  vim.fn.mkdir(bin_dir, 'p')
+  require('plenary.curl').get(url, {
+    output = plantuml_jar_path,
+    timeout = 300000,
   })
 
-  vim.print('Installed plantuml ' .. latest_version)
+  vim.print('Installed plantuml ' .. version)
 end
 
-local function install_gotests()
-  vim.print('Installing gotests...')
-  vim.fn.system('go install github.com/cweill/gotests/gotests@latest')
-  vim.print('Installed gotests')
-end
-
-local function install_treesitter_cli()
-  vim.print('Installing treesitter-cli...')
-  vim.fn.system('cargo install tree-sitter-cli')
-  vim.print('Installed treesitter-cli')
-end
-
-local function install_swagger_ui_watcher()
-  vim.print('Installing swagger-ui-watcher...')
-  vim.fn.system('npm install swagger-ui-watcher -g')
-  vim.print('Installed swagger-ui-watcher')
+--- @param name string
+--- @param cmd string[]
+local function install_by_command(name, cmd)
+  vim.print('Installing ' .. name .. '...')
+  -- コマンドが存在しない場合 vim.system はエラーを投げるので pcall する
+  local ok, result = pcall(function()
+    return vim.system(cmd, { text = true }):wait()
+  end)
+  if not ok or result.code ~= 0 then
+    local reason = ok and result.stderr or tostring(result)
+    vim.notify('Failed to install ' .. name .. ':\n' .. (reason or ''), vim.log.levels.ERROR)
+    return
+  end
+  vim.print('Installed ' .. name)
 end
 
 local function install_tools()
   install_plantuml()
-  install_gotests()
-  install_treesitter_cli()
-  install_swagger_ui_watcher()
+  install_by_command('gotests', { 'go', 'install', 'github.com/cweill/gotests/gotests@latest' })
+  install_by_command('treesitter-cli', { 'cargo', 'install', 'tree-sitter-cli' })
+  install_by_command('swagger-ui-watcher', { 'npm', 'install', '-g', 'swagger-ui-watcher' })
 end
-
-vim.g.plantuml_jar_path = install_dir('plantuml.jar')
 
 vim.api.nvim_create_user_command('UpdateTools', install_tools, {})

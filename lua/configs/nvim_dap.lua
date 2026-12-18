@@ -2,28 +2,16 @@ local dap_go = require('dap-go')
 local dap = require('dap')
 local api = vim.api
 
-local function go_debug_set_delve_port()
-  local port = os.getenv('GO_DEBUG_DELVE_PORT')
-  if (port == nil or port == '') then
-    port = '38697'
+--- 環境変数の値を返す。未設定・空文字の場合は default を返す
+--- @param name string
+--- @param default string
+--- @return string
+local function getenv_or(name, default)
+  local value = os.getenv(name)
+  if value == nil or value == '' then
+    return default
   end
-  return port
-end
-
-local function go_debug_set_substitute_path()
-  local path = os.getenv('GO_DEBUG_SUBSTITUTE_PATH')
-  if (path == nil or path == '') then
-    path = '/app'
-  end
-  return path
-end
-
-local function go_debug_set_root_dir()
-  local root_dir = os.getenv('GO_DEBUG_PROJECT_ROOT_DIR')
-  if (root_dir == nil or root_dir == '') then
-    root_dir = '${workspaceFolder}'
-  end
-  return root_dir
+  return value
 end
 
 dap_go.setup()
@@ -37,13 +25,16 @@ table.insert(dap.configurations.go, {
   mode = 'remote',
   request = 'attach',
   substitutePath = {
-    { from = go_debug_set_root_dir(), to = go_debug_set_substitute_path() },
+    {
+      from = getenv_or('GO_DEBUG_PROJECT_ROOT_DIR', '${workspaceFolder}'),
+      to = getenv_or('GO_DEBUG_SUBSTITUTE_PATH', '/app'),
+    },
   },
 })
 dap.adapters.delve = {
   type = 'server',
   host = 'localhost',
-  port = go_debug_set_delve_port(),
+  port = getenv_or('GO_DEBUG_DELVE_PORT', '38697'),
 }
 
 -- see: https://codeberg.org/mfussenegger/nvim-dap/wiki/Debug-Adapter-installation#python
@@ -113,7 +104,7 @@ vim.api.nvim_create_autocmd('FileType', {
   end
 })
 
--- keymaps of debugger is activate
+-- keymaps while debugger is active
 local remaps = {
   {
     lhs = 'K',
@@ -172,7 +163,7 @@ local function delete_keymaps(keymaps, buf)
   end
 end
 
-local function restore_keyamps()
+local function restore_keymaps()
   for _, remap in ipairs(remaps) do
     vim.keymap.del('n', remap.lhs)
   end
@@ -199,5 +190,5 @@ dap.listeners.after['event_initialized']['me'] = function()
 end
 
 dap.listeners.after['event_terminated']['me'] = function()
-  restore_keyamps()
+  restore_keymaps()
 end

@@ -15,7 +15,7 @@ vim.keymap.set('n', '<Leader>b', '[buffer]', { remap = true })
 vim.keymap.set('n', '[buffer]n', '<CMD>bnext<CR>', { silent = true })
 vim.keymap.set('n', '[buffer]p', '<CMD>bprevious<CR>', { silent = true })
 
--- split screent
+-- split screen
 vim.keymap.set('n', '[split]', '<Nop>')
 vim.keymap.set('n', '<Leader>s', '[split]', { remap = true })
 vim.keymap.set('n', '[split]v', '<CMD>vsplit<CR>', { silent = true })

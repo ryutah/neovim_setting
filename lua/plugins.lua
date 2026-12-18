@@ -246,10 +246,35 @@ require("lazy").setup({
     },
     opts = {
       interactions = {
-        chat = { adapter = "gemini_cli" },
+        -- :CodeCompanionChat で使うエージェント (ACP 経由)
+        chat = { adapter = "claude_code" },
+        -- :CodeCompanionCLI で使うエージェント (ターミナルで CLI をそのまま起動)
+        cli = {
+          agent = "claude_code",
+          agents = {
+            claude_code = {
+              cmd = "claude",
+              args = {},
+              description = "Claude Code CLI",
+              provider = "terminal",
+            },
+          },
+        },
       },
       adapters = {
         acp = {
+          -- 認証は CLAUDE_CODE_OAUTH_TOKEN (`claude setup-token` で発行) があればそれを、無ければ `claude` CLI のログイン状態を使う。
+          -- デフォルト定義のままだと、環境変数が未設定のとき "CLAUDE_CODE_OAUTH_TOKEN" という文字列自体がトークンとして
+          -- エージェントに渡され "Authentication required" になるため、未設定なら nil を返すようにしている
+          claude_code = function()
+            return require("codecompanion.adapters").extend("claude_code", {
+              env = {
+                CLAUDE_CODE_OAUTH_TOKEN = function()
+                  return os.getenv("CLAUDE_CODE_OAUTH_TOKEN")
+                end,
+              },
+            })
+          end,
           gemini_cli = function()
             return require("codecompanion.adapters").extend("gemini_cli", {
               defaults = {

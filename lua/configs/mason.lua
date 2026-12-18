@@ -18,6 +18,9 @@ function M.setup()
     'markdownlint',
     'hadolint',
     'golangci-lint',
+
+    -- ai agents
+    'claude-agent-acp', -- used by codecompanion.nvim (claude_code adapter)
   }
 
   for _, server in ipairs(require('lsp.servers')) do

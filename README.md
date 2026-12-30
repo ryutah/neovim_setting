@@ -8,13 +8,12 @@ My Neovim configuration, written in Lua and managed with [lazy.nvim](https://git
 ## Prerequisites
 
 - Neovim 0.12+, git, curl
-- A C compiler and [tree-sitter CLI](https://github.com/tree-sitter/tree-sitter) (nvim-treesitter `main` branch compiles parsers locally)
+- A C compiler (nvim-treesitter `main` branch compiles parsers locally; the tree-sitter CLI is installed by mason.nvim)
 - [fzf](https://github.com/junegunn/fzf), [ripgrep](https://github.com/BurntSushi/ripgrep), ctags (used by fzf-lua)
 - Languages / runtimes
   - Go
   - Node.js (npm)
   - Python
-  - Rust (cargo, for `:UpdateTools`)
   - Deno (to build peek.nvim)
   - Java and Graphviz (for PlantUML)
 - Optional
@@ -39,7 +38,7 @@ Plugins and mason packages are installed on the first start. Then run:
 ```vim
 " install plugins at the versions in lazy-lock.json
 :Lazy restore
-" install other tools (plantuml, gotests, tree-sitter-cli, swagger-ui-watcher)
+" install other tools (plantuml, gotests, swagger-ui-watcher)
 :UpdateTools
 :Copilot setup
 ```

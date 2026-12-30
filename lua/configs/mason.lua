@@ -2,6 +2,8 @@ local M = {}
 
 function M.setup()
   local ensure_installed = {
+    'tree-sitter-cli', -- used by nvim-treesitter (パーサーのビルド)
+
     -- daps
     'delve',
     'debugpy',

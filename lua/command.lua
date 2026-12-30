@@ -66,7 +66,6 @@ end
 local function install_tools()
   install_plantuml()
   install_by_command('gotests', { 'go', 'install', 'github.com/cweill/gotests/gotests@latest' })
-  install_by_command('treesitter-cli', { 'cargo', 'install', 'tree-sitter-cli' })
   install_by_command('swagger-ui-watcher', { 'npm', 'install', '-g', 'swagger-ui-watcher' })
 end
 

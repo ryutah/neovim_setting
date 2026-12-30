@@ -61,6 +61,8 @@ require("lazy").setup({
     branch = 'main',
     dependencies = {
       'nvim-treesitter/nvim-treesitter-context',
+      -- mason で入れた tree-sitter CLI に PATH が通ってから config を実行するため
+      'mason-org/mason-lspconfig.nvim',
     },
     build = ":TSUpdate",
     config = load_config('nvim_treesitter'),
